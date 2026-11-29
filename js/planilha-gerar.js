@@ -144,7 +144,13 @@ export async function gerarPlanilha(ExcelJS, modelo, d) {
     const r = reg(x.professor_id);
     if (!r.grad.has(k)) r.grad.set(k, { t, c, subs: [], q: (Number(c.carga) || 0) / semanas, temSubturmas: false });
   }
-  for (const o of d.ofertas) if (o.professor_id && o.encontros?.length) reg(o.professor_id).pos.push(o);
+  // pós com turmas juntas (mesmo módulo e mesmos encontros): uma linha só na aba do professor
+  const chavePos = (o) => `${comps.get(o.componente_id)?.nome}|${o.encontros.map((e) => `${e.data}${e.inicio}${e.fim}`).join(',')}`;
+  for (const o of d.ofertas) {
+    if (!o.professor_id || !o.encontros?.length) continue;
+    const lista = reg(o.professor_id).pos;
+    if (!lista.some((x) => chavePos(x) === chavePos(o))) lista.push(o);
+  }
   for (const at of d.atividades) {
     if (at.frequencia !== 'semanal') { avisos.push(`${profs.get(at.professor_id)?.nome}: a atividade "${at.descricao}" é por período e não entra na planilha (só valores semanais).`); continue; }
     reg(at.professor_id).ativ.push(at);

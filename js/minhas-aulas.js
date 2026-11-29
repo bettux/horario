@@ -1,9 +1,9 @@
-import { exigirSessao } from './auth.js?v=202611271105';
-import { montarLayout } from './layout.js?v=202611271105';
-import { rpc } from './supabase.js?v=202611271105';
-import { esc, DIAS, isoData, parseData, ddmm, ddmmaaaa, duracao, mostrarAlerta } from './util.js?v=202611271105';
-import { carregarDiasLetivos, abrirDiasLetivos } from './dias-letivos.js?v=202611271105';
-import { abrirCalendario } from './calendario.js?v=202611271105';
+import { exigirSessao } from './auth.js?v=202611290011';
+import { montarLayout } from './layout.js?v=202611290011';
+import { rpc } from './supabase.js?v=202611290011';
+import { esc, DIAS, isoData, parseData, ddmm, ddmmaaaa, duracao, mostrarAlerta } from './util.js?v=202611290011';
+import { carregarDiasLetivos, abrirDiasLetivos } from './dias-letivos.js?v=202611290011';
+import { abrirCalendario } from './calendario.js?v=202611290011';
 
 // Visão do professor: só o período (sem navegar por semana)
 const perfil = await exigirSessao();

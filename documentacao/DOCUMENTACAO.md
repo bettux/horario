@@ -88,6 +88,7 @@ O ADM também é professor (tem NIF e pode ter aulas). O perfil é descoberto no
 - **Pós, durante a semana:** turma de 10 semanas das 19:00 às 22:00 (3 h); turma de 8 semanas das 19:00 às 22:45 (3h45).
 - **Pós, sábado:** manhã das 08:00 às 12:00 e tarde das 13:00 às 17:00 (3h45 de aula + 15 min de intervalo cada), ou integral.
 - Os modos Semana e Sábado da pós são independentes.
+- **Turmas juntas na pós:** duas ou mais turmas (do mesmo curso) podem ter a mesma aula, com o mesmo professor e na mesma sala. O sistema reconhece sozinho: encontros com **o mesmo professor, data, horário, módulo (mesmo nome) e sala** em turmas diferentes são uma aula conjunta. Não há choque de professor nem de sala; a carga do professor conta **uma vez só**; na planilha da coordenação sai **uma linha só** na aba do professor. No Planejamento da pós aparece "junto com [turma]" no módulo e nos encontros, e a janela do módulo tem **"Mesma aula de outra turma"**, que copia professor, formato, datas e sala de um módulo já planejado. Se o horário ou a sala forem diferentes, continua sendo choque.
 - **Calendário da pós:** cada período pode ter início e fim próprios da pós (Configurações → Períodos → Editar). Em branco, vale o da graduação. As datas da pós valem para o planejamento e a validação dos encontros; a carga semanal cobre as semanas da graduação e da pós (graduação, EAD assíncrona e atividades só contam nas semanas da graduação); a planilha ganha as colunas dos meses da pós, e as linhas da graduação só preenchem os meses dela. Dia não letivo pode estar em qualquer data da graduação ou da pós; reposição no sábado só para dias da graduação.
 
 ### 3.3 Turmas, subturmas e aulas conjuntas
@@ -141,7 +142,7 @@ Toda gravação passa por estas funções do banco. Qualquer erro **impede a gra
 
 | Regra | Onde é conferida |
 |---|---|
-| Professor em duas aulas ao mesmo tempo (graduação × graduação, pós × pós) | `validar_professor` |
+| Professor em duas aulas ao mesmo tempo (graduação × graduação, pós × pós; turmas juntas da pós não contam) | `validar_professor` |
 | **Pós bloqueia o dia inteiro** para a graduação daquele professor | `validar_professor` |
 | Fora da disponibilidade do professor (exceto Extensão) | `validar_professor` |
 | Mais de **40 aulas equivalentes** numa semana | `validar_professor` |
@@ -522,7 +523,7 @@ Em telas largas e no celular, o menu vira **sanduíche (☰)**.
 ## 11. Operação e manutenção
 
 - **Publicar uma mudança no site:** rodar `./versao.sh` (troca o `?v=` de todos os arquivos), fazer commit e enviar para o ramo `main`. O GitHub Pages publica em 1 a 3 minutos.
-- **Mudanças no banco:** feitas por *migrations* no Supabase. Lista no painel do projeto, de `01_tabelas` a `40_seguranca_funcoes_internas`.
+- **Mudanças no banco:** feitas por *migrations* no Supabase. Lista no painel do projeto, de `01_tabelas` a `41_pos_turmas_juntas`.
 - **Período novo:**
   1. criar em Configurações, já com as semanas letivas;
   2. cadastrar os dias não letivos, as reposições e as compensações;

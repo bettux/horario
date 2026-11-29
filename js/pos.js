@@ -1,7 +1,7 @@
-import { iniciarPagina, listarPeriodos, preencherPeriodos, avisar, mostrarErro, confirmar } from './pagina.js?v=202611271105';
-import { tons } from './cores.js?v=202611271105';
-import { sb, q, rpc } from './supabase.js?v=202611271105';
-import { esc, DIAS, parseData, isoData, somaDias, segundaDaSemana, ddmm, ddmmaaaa, diaIso, duracao } from './util.js?v=202611271105';
+import { iniciarPagina, listarPeriodos, preencherPeriodos, avisar, mostrarErro, confirmar } from './pagina.js?v=202611290011';
+import { tons } from './cores.js?v=202611290011';
+import { sb, q, rpc } from './supabase.js?v=202611290011';
+import { esc, DIAS, parseData, isoData, somaDias, segundaDaSemana, ddmm, ddmmaaaa, diaIso, duracao } from './util.js?v=202611290011';
 
 const { main } = await iniciarPagina('pos');
 
@@ -77,7 +77,7 @@ async function carregarTurma(id) {
     q(sb.from('componentes').select('*').eq('matriz_id', turma.matriz_id).eq('ativo', true).in('modalidade', ['pos', 'tcc']).order('ordem')),
     q(sb.from('ofertas_pos').select('*').eq('turma_id', turma.id)),
     q(sb.from('dias_nao_letivos').select('data, motivo').eq('periodo_id', periodoId)),
-    q(sb.from('ambientes').select('nome').order('nome')),
+    q(sb.from('ambientes').select('id, nome').order('nome')),
     ids.length ? q(sb.from('aula_professores').select('aula_id, professor_id').in('aula_id', ids)) : [],
     q(sb.from('disponibilidades').select('*').eq('periodo_id', periodoId)),
     q(sb.from('v_encontros').select('*').eq('periodo_id', periodoId)),
@@ -86,6 +86,19 @@ async function carregarTurma(id) {
   encontros = encPer.filter((e) => e.turma_id === turma.id);
   gradDias = ap.map((x) => `${x.professor_id}|${aulasPer.find((a) => a.id === x.aula_id).dia_semana}`);
   desenhar();
+}
+
+// ---------- turmas juntas (mesmo professor, data, horário, módulo e sala em outra turma) ----------
+const rotTurma = (id) => ($m('#turma')._turmas || []).find((t) => t.id === id)?.identificacao || 'outra turma';
+function juntasDe(e) {
+  return encontrosPeriodo.filter((x) => x.turma_id !== e.turma_id && x.professor_id === e.professor_id && x.data === e.data
+    && x.inicio === e.inicio && x.fim === e.fim && x.componente === e.componente && (x.ambiente_id || null) === (e.ambiente_id || null))
+    .map((x) => x.turma_id);
+}
+function turmasJuntasDaOferta(of) {
+  const ids = new Set();
+  encontros.filter((e) => e.oferta_id === of.id).forEach((e) => juntasDe(e).forEach((t) => ids.add(t)));
+  return [...ids].map(rotTurma);
 }
 
 // ---------- contadores ----------
@@ -119,7 +132,7 @@ function desenhar() {
       const n = tot.findIndex((x) => x.id === e.id) + 1;
       const t = tons(profCor(of.professor_id));
       return `<button type="button" class="pcel pcel-aula" data-mod="${e.componente_id}" style="background:${t.fundo};border-color:${t.borda};color:${t.texto}" title="${esc(e.componente)} · ${esc(profNome(of.professor_id))}">
-        <b>${esc(e.componente)}</b><span>${esc(profs.find((p) => p.id === of.professor_id)?.apelido || profNome(of.professor_id).split(' ')[0])} · ${e.inicio.slice(0, 5)}–${e.fim.slice(0, 5)} · ${n}/${tot.length}</span></button>`;
+        <b>${esc(e.componente)}</b><span>${esc(profs.find((p) => p.id === of.professor_id)?.apelido || profNome(of.professor_id).split(' ')[0])} · ${e.inicio.slice(0, 5)}–${e.fim.slice(0, 5)} · ${n}/${tot.length}</span>${(() => { const j = juntasDe(e); return j.length ? `<span class="pjunto">junto com ${esc(j.map(rotTurma).join(', '))}</span>` : ''; })()}</button>`;
     }).join('');
   };
   const cab = modo === 'semana'
@@ -145,7 +158,8 @@ function desenhar() {
           const chip = (m, v) => `<span class="pchip${m === modo ? ' on' : ''}${v >= alvo ? ' ok' : ''}">${m === 'semana' ? 'Semana' : 'Sábado'} ${duracao(v)}/${c.carga ?? 30}h</span>`;
           return `<button type="button" class="pmod" data-mod="${c.id}"><b>${esc(c.nome)}</b>
             <span style="display:flex;gap:6px;flex-wrap:wrap">${chip('semana', sem)}${chip('sabado', sab)}</span>
-            <span class="muted" style="font-size:12px">${of ? `${esc(profNome(of.professor_id))} · ${NOME_FMT[of.formato]}` : 'Não planejado neste modo'}</span></button>`;
+            <span class="muted" style="font-size:12px">${of ? `${esc(profNome(of.professor_id))} · ${NOME_FMT[of.formato]}` : 'Não planejado neste modo'}</span>
+            ${of && turmasJuntasDaOferta(of).length ? `<span class="pjunto">Junto com ${esc(turmasJuntasDaOferta(of).join(', '))}</span>` : ''}</button>`;
         }).join('') || '<p class="muted">Nenhum módulo na matriz.</p>'}
       </aside>
       <section class="card" style="flex:3 1 560px;min-width:0;padding:14px;overflow-x:auto">
@@ -206,6 +220,10 @@ function abrirModulo(compId) {
   // nome do ambiente salvo
   if (ambSalvo) sb.from('ambientes').select('nome').eq('id', ambSalvo).single().then(({ data }) => { if (data && !estado.ambiente) { estado.ambiente = data.nome; render(); } });
 
+  // módulos com o mesmo nome já planejados em outras turmas, no mesmo modo
+  const fontes = [...new Map(encontrosPeriodo.filter((e) => e.turma_id !== turma.id && e.componente === c.nome && e.modo === modo)
+    .map((e) => [e.oferta_id, { oferta: e.oferta_id, turma: e.turma_id, prof: e.professor_id, n: encontrosPeriodo.filter((x) => x.oferta_id === e.oferta_id).length }])).values()];
+
   function avisosProfessor() {
     const r = [];
     if (!estado.professor) return r;
@@ -219,9 +237,14 @@ function abrirModulo(compId) {
       else if (ini && (dp.inicio.slice(0, 5) > ini.inicio || dp.fim.slice(0, 5) < ini.fim)) r.push({ ok: false, t: `${nome} está disponível na ${DIAS[d].toLowerCase()} das ${dp.inicio.slice(0, 5)} às ${dp.fim.slice(0, 5)}.` });
     }
     const outros = encontrosPeriodo.filter((e) => e.professor_id === estado.professor && !(e.turma_id === turma.id && e.componente_id === c.id && e.modo === modo));
-    const choque = lista.find((x) => outros.some((e) => e.data === x.data && e.inicio.slice(0, 5) < x.fim && x.inicio < e.fim.slice(0, 5)));
-    if (choque) r.push({ ok: false, t: `${nome} já tem outro encontro de pós em ${ddmmaaaa(parseData(choque.data))}.` });
-    if (!r.length && lista.length) r.push({ ok: true, t: `${nome}: sem graduação nesses dias, disponível e sem outro encontro` });
+    const ambId = ambientes.find((a) => a.nome.toLowerCase() === (estado.ambiente || '').trim().toLowerCase())?.id || null;
+    // mesma aula em outra turma (mesmo módulo, horário e sala) = turmas juntas, não é choque
+    const junto = (e, x) => e.turma_id !== turma.id && e.componente === c.nome && e.inicio.slice(0, 5) === x.inicio && e.fim.slice(0, 5) === x.fim && (e.ambiente_id || null) === ambId;
+    const choque = lista.find((x) => outros.some((e) => e.data === x.data && e.inicio.slice(0, 5) < x.fim && x.inicio < e.fim.slice(0, 5) && !junto(e, x)));
+    if (choque) r.push({ ok: false, t: `${nome} já tem outro encontro de pós em ${ddmmaaaa(parseData(choque.data))}. Se for a mesma aula de outra turma, use o mesmo horário e a mesma sala.` });
+    const juntas = [...new Set(lista.flatMap((x) => outros.filter((e) => e.data === x.data && junto(e, x)).map((e) => e.turma_id)))];
+    if (juntas.length) r.push({ ok: true, t: `Aula junto com ${juntas.map(rotTurma).join(', ')}: a carga de ${nome} conta uma vez só.` });
+    if (!r.some((x) => !x.ok) && !r.length && lista.length) r.push({ ok: true, t: `${nome}: sem graduação nesses dias, disponível e sem outro encontro` });
     return r;
   }
 
@@ -234,6 +257,9 @@ function abrirModulo(compId) {
     const podeSalvar = lista.length && estado.professor && total <= alvoMin && checks.every((x) => x.ok || x.t.includes('incompleto'));
     dlg.innerHTML = `<form method="dialog" class="dialogo-form">
       <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><h2>${esc(c.nome)}</h2><p class="muted" style="margin:4px 0 0;font-size:13px">${esc(turma.rotulo)} · modo ${modo === 'semana' ? 'Semana' : 'Sábado'}</p></div><button class="btn btn-s" type="button" data-fechar>Fechar</button></div>
+      ${fontes.length ? `<div class="pcopiar"><div class="campo" style="flex:1 1 260px"><label for="m-fonte">Mesma aula de outra turma (turmas juntas)</label>
+        <select id="m-fonte"><option value="">Escolha a turma…</option>${fontes.map((f) => `<option value="${f.oferta}">${esc(rotTurma(f.turma))} · ${esc(profNome(f.prof).split(' ')[0])} · ${f.n} encontros</option>`).join('')}</select></div>
+        <button class="btn btn-s" type="button" id="m-copiar">Copiar professor, datas e sala</button></div>` : ''}
       <div class="linha-form" style="grid-template-columns:repeat(2,minmax(0,1fr))">
         <div class="campo"><label for="m-prof">Professor</label><select id="m-prof"><option value="">Escolha…</option>${profs.filter((p) => p.ativo || p.id === estado.professor).map((p) => `<option value="${p.id}"${p.id === estado.professor ? ' selected' : ''}>${esc(p.nome)}</option>`).join('')}</select></div>
         <div class="campo"><label for="m-amb">Ambiente</label><input id="m-amb" list="m-lamb" value="${esc(estado.ambiente)}" placeholder="Ex.: Sala 21" autocomplete="off"><datalist id="m-lamb">${ambientes.map((a) => `<option value="${esc(a.nome)}">`).join('')}</datalist></div>
@@ -265,6 +291,20 @@ function abrirModulo(compId) {
 
     const v = (s) => dlg.querySelector(s);
     v('[data-fechar]').addEventListener('click', () => dlg.close());
+    v('#m-copiar')?.addEventListener('click', async () => {
+      const id = v('#m-fonte').value; if (!id) return;
+      const es = encontrosPeriodo.filter((e) => e.oferta_id === id).sort((a, b) => a.data.localeCompare(b.data) || a.inicio.localeCompare(b.inicio));
+      try {
+        const [o] = await q(sb.from('ofertas_pos').select('formato, professor_id').eq('id', id));
+        estado.professor = o.professor_id; estado.formato = o.formato;
+      } catch { estado.professor = es[0]?.professor_id || estado.professor; }
+      lista = es.map((e) => ({ data: e.data, inicio: e.inicio.slice(0, 5), fim: e.fim.slice(0, 5), minutos: e.minutos, ambiente: '' }));
+      estado.ambiente = ambientes.find((a) => a.id === es.find((e) => e.ambiente_id)?.ambiente_id)?.nome || '';
+      estado.primeira = lista[0]?.data || ''; estado.dia = lista[0] ? diaIso(parseData(lista[0].data)) : estado.dia;
+      pulados = [];
+      render();
+      avisar(`Copiado de ${rotTurma(es[0]?.turma_id)}. Confira e clique em Salvar módulo.`, 'aviso');
+    });
     v('#m-prof').addEventListener('change', (e) => { estado.professor = e.target.value; render(); });
     v('#m-amb').addEventListener('change', (e) => { estado.ambiente = e.target.value.trim(); });
     dlg.querySelectorAll('input[name=fmt]').forEach((r) => r.addEventListener('change', () => { estado.formato = r.value; lista = []; render(); }));

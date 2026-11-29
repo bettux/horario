@@ -1,6 +1,6 @@
-import { iniciarPagina, avisar, abrirDialogo, mostrarErro } from './pagina.js?v=202611271105';
-import { sb, q } from './supabase.js?v=202611271105';
-import { esc } from './util.js?v=202611271105';
+import { iniciarPagina, avisar, abrirDialogo, mostrarErro } from './pagina.js?v=202611290011';
+import { sb, q } from './supabase.js?v=202611290011';
+import { esc } from './util.js?v=202611290011';
 
 const { main } = await iniciarPagina('matrizes');
 

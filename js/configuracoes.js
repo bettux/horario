@@ -1,9 +1,9 @@
-import { iniciarPagina, listarPeriodos, periodoRotulo, preencherPeriodos, avisar, abrirDialogo, confirmar, mostrarErro } from './pagina.js?v=202611271105';
-import { sb, q, rpc } from './supabase.js?v=202611271105';
-import { esc, parseData, ddmmaaaa, DIAS, diaIso, mostrarAlerta } from './util.js?v=202611271105';
-import { enviarCalendario, abrirCalendario, removerCalendario } from './calendario.js?v=202611271105';
-import { carregarAnalise } from './analise.js?v=202611271105';
-import { carregarDiasLetivos, contarPorDia, abrirDiasLetivos } from './dias-letivos.js?v=202611271105';
+import { iniciarPagina, listarPeriodos, periodoRotulo, preencherPeriodos, avisar, abrirDialogo, confirmar, mostrarErro } from './pagina.js?v=202611290011';
+import { sb, q, rpc } from './supabase.js?v=202611290011';
+import { esc, parseData, ddmmaaaa, DIAS, diaIso, mostrarAlerta } from './util.js?v=202611290011';
+import { enviarCalendario, abrirCalendario, removerCalendario } from './calendario.js?v=202611290011';
+import { carregarAnalise } from './analise.js?v=202611290011';
+import { carregarDiasLetivos, contarPorDia, abrirDiasLetivos } from './dias-letivos.js?v=202611290011';
 
 const { main } = await iniciarPagina('configuracoes');
 

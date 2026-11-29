@@ -1,5 +1,5 @@
 // Calendário escolar em PDF, guardado no armazenamento privado do Supabase (<periodo_id>.pdf)
-import { sb, q } from './supabase.js?v=202611271105';
+import { sb, q } from './supabase.js?v=202611290011';
 
 const BALDE = 'calendarios';
 const arquivo = (periodoId) => `${periodoId}.pdf`;

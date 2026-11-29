@@ -496,3 +496,6 @@ body.mh-escolhendo { padding-bottom: 90px; }
 .ex-acoes-sel { display: flex; gap: 8px; margin: 2px 0 6px; }
 .ex-turmas { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 6px 14px; }
 .ex-turma { padding: 8px 10px; border: 1px solid var(--borda); border-radius: 8px; background: #FAFAFB; }
+/* pós: turmas juntas */
+.pjunto { display: inline-block; margin-top: 2px; padding: 0 6px; border-radius: 6px; background: #1F2329; color: #fff; font-size: 10.5px; font-weight: 600; }
+.pcopiar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 12px; padding: 10px 12px; border: 1px dashed var(--borda); border-radius: 10px; background: #FAFAFB; }

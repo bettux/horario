@@ -1,7 +1,7 @@
-import { iniciarPagina, listarPeriodos, preencherPeriodos, mostrarErro } from './pagina.js?v=202611271105';
-import { rpc } from './supabase.js?v=202611271105';
-import { esc, isoData, segundaDaSemana, parseData, ddmm, duracao } from './util.js?v=202611271105';
-import { carregarAnalise } from './analise.js?v=202611271105';
+import { iniciarPagina, listarPeriodos, preencherPeriodos, mostrarErro } from './pagina.js?v=202611290011';
+import { rpc } from './supabase.js?v=202611290011';
+import { esc, isoData, segundaDaSemana, parseData, ddmm, duracao } from './util.js?v=202611290011';
+import { carregarAnalise } from './analise.js?v=202611290011';
 
 const { perfil, main } = await iniciarPagina('inicio');
 
