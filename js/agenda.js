@@ -1,7 +1,7 @@
-import { iniciarPagina, listarPeriodos, preencherPeriodos, mostrarErro } from './pagina.js?v=202612011813';
-import { sb, q, rpc } from './supabase.js?v=202612011813';
-import { esc, somaDias, segundaDaSemana } from './util.js?v=202612011813';
-import { htmlSemana, limitarSemana, rotuloSemana } from './semana.js?v=202612011813';
+import { iniciarPagina, listarPeriodos, preencherPeriodos, mostrarErro } from './pagina.js?v=202612011839';
+import { sb, q, rpc } from './supabase.js?v=202612011839';
+import { esc, somaDias, segundaDaSemana } from './util.js?v=202612011839';
+import { htmlSemana, limitarSemana, rotuloSemana } from './semana.js?v=202612011839';
 
 const { main } = await iniciarPagina('agenda');
 

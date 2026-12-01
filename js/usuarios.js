@@ -1,7 +1,7 @@
-import { iniciarPagina, avisar, confirmar } from './pagina.js?v=202612011813';
-import { sb, q, rpc } from './supabase.js?v=202612011813';
-import { contas } from './auth.js?v=202612011813';
-import { esc, mostrarAlerta } from './util.js?v=202612011813';
+import { iniciarPagina, avisar, confirmar } from './pagina.js?v=202612011839';
+import { sb, q, rpc } from './supabase.js?v=202612011839';
+import { contas } from './auth.js?v=202612011839';
+import { esc, mostrarAlerta } from './util.js?v=202612011839';
 
 const { main } = await iniciarPagina('usuarios');
 const { data: eu } = await sb.auth.getUser();
