@@ -1,9 +1,9 @@
-import { iniciarPagina, listarPeriodos, periodoRotulo, preencherPeriodos, avisar, abrirDialogo, confirmar, mostrarErro } from './pagina.js?v=202612011724';
-import { sb, q, rpc } from './supabase.js?v=202612011724';
-import { esc, parseData, ddmmaaaa, DIAS, diaIso, mostrarAlerta } from './util.js?v=202612011724';
-import { enviarCalendario, abrirCalendario, removerCalendario } from './calendario.js?v=202612011724';
-import { carregarAnalise } from './analise.js?v=202612011724';
-import { carregarDiasLetivos, contarPorDia, abrirDiasLetivos } from './dias-letivos.js?v=202612011724';
+import { iniciarPagina, listarPeriodos, periodoRotulo, preencherPeriodos, avisar, abrirDialogo, confirmar, mostrarErro } from './pagina.js?v=202612011813';
+import { sb, q, rpc } from './supabase.js?v=202612011813';
+import { esc, parseData, ddmmaaaa, DIAS, diaIso, mostrarAlerta } from './util.js?v=202612011813';
+import { enviarCalendario, abrirCalendario, removerCalendario } from './calendario.js?v=202612011813';
+import { carregarAnalise } from './analise.js?v=202612011813';
+import { carregarDiasLetivos, contarPorDia, abrirDiasLetivos } from './dias-letivos.js?v=202612011813';
 
 const { main } = await iniciarPagina('configuracoes');
 
@@ -327,8 +327,8 @@ async function abaHorarios() {
     <span>${h.numero}ª aula</span>
     <input type="time" aria-label="${h.numero}ª aula início" data-g="${h.tipo_dia}|${h.numero}|inicio" value="${h.inicio.slice(0, 5)}">
     <input type="time" aria-label="${h.numero}ª aula fim" data-g="${h.tipo_dia}|${h.numero}|fim" value="${h.fim.slice(0, 5)}"></div>`;
-  const nomesPos = { '10_semanas': '10 semanas', '8_semanas': '8 semanas', manha: 'Sábado manhã', tarde: 'Sábado tarde' };
-  const ordemPos = ['10_semanas', '8_semanas', 'manha', 'tarde'];
+  const nomesPos = { '10_semanas': '10 semanas', '8_semanas': '8 semanas', manha: 'Sábado manhã', tarde: 'Sábado tarde', manha_9: 'Sábado manhã · 9 aulas', tarde_9: 'Sábado tarde · 9 aulas' };
+  const ordemPos = ['10_semanas', '8_semanas', 'manha', 'tarde', 'manha_9', 'tarde_9'];
   area.innerHTML = `
     <div class="duas-colunas">
       <section class="card estreita painel">

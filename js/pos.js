@@ -1,7 +1,7 @@
-import { iniciarPagina, listarPeriodos, preencherPeriodos, avisar, mostrarErro, confirmar } from './pagina.js?v=202612011724';
-import { tons } from './cores.js?v=202612011724';
-import { sb, q, rpc } from './supabase.js?v=202612011724';
-import { esc, DIAS, parseData, isoData, somaDias, segundaDaSemana, ddmm, ddmmaaaa, diaIso, duracao } from './util.js?v=202612011724';
+import { iniciarPagina, listarPeriodos, preencherPeriodos, avisar, mostrarErro, confirmar } from './pagina.js?v=202612011813';
+import { tons } from './cores.js?v=202612011813';
+import { sb, q, rpc } from './supabase.js?v=202612011813';
+import { esc, DIAS, parseData, isoData, somaDias, segundaDaSemana, ddmm, ddmmaaaa, diaIso, duracao } from './util.js?v=202612011813';
 
 const { main } = await iniciarPagina('pos');
 
@@ -25,7 +25,11 @@ main.innerHTML = `
 
 const $m = (s) => main.querySelector(s);
 const msg = $m('#msg');
-const NOME_FMT = { '10_semanas': '10 semanas · 3h', '8_semanas': '8 semanas · 3h45', manha: 'Manhã', tarde: 'Tarde', integral: 'Dia inteiro' };
+const NOME_FMT = { '10_semanas': '10 semanas · 3h', '8_semanas': '8 semanas · 3h45', manha: 'Manhã', tarde: 'Tarde', integral: 'Dia inteiro',
+  manha_9: 'Manhã · 9 aulas', tarde_9: 'Tarde · 9 aulas', integral_9: 'Dia inteiro · 9 aulas' };
+// turnos de cada formato (o dia inteiro usa manhã + tarde do mesmo tipo)
+const TURNOS = (f) => (f === 'integral' ? ['manha', 'tarde'] : f === 'integral_9' ? ['manha_9', 'tarde_9'] : [f]);
+const minutosFmt = (f) => TURNOS(f).reduce((n, t) => n + (HP[t]?.minutos || 0), 0);
 
 const [periodos, cursos, matrizes, horariosPos, profs] = await Promise.all([
   listarPeriodos(),
@@ -210,7 +214,7 @@ function gerarDatas({ primeira, formato, qtd, dias }) {
     if (!dias.includes(diaIso(d))) continue;
     const iso = isoData(d);
     if (fer.has(iso)) { pulados.push(iso); continue; }
-    const turnos = formato === 'integral' ? ['manha', 'tarde'] : [formato];
+    const turnos = TURNOS(formato);
     for (const t of turnos) {
       if (out.length >= qtd) break;
       const h = HP[t];
@@ -221,8 +225,7 @@ function gerarDatas({ primeira, formato, qtd, dias }) {
 }
 // nº de encontros sugerido pelo formato (para fechar a carga do módulo)
 function qtdPadrao(formato, alvoMin) {
-  const m = formato === 'integral' ? HP.manha.minutos + HP.tarde.minutos : HP[formato].minutos;
-  return Math.ceil(alvoMin / m) * (formato === 'integral' ? 2 : 1);
+  return Math.ceil(alvoMin / minutosFmt(formato)) * TURNOS(formato).length;
 }
 
 // ---------- janela do módulo ----------
@@ -233,7 +236,7 @@ function abrirModulo(compId) {
   let lista = of ? encontros.filter((e) => e.oferta_id === of.id).map((e) => ({ data: e.data, inicio: e.inicio.slice(0, 5), fim: e.fim.slice(0, 5), minutos: e.minutos, ambiente: '' })).sort((a, b) => a.data.localeCompare(b.data) || a.inicio.localeCompare(b.inicio)) : [];
   const ambSalvo = of ? (encontros.find((e) => e.oferta_id === of.id && e.ambiente_id)?.ambiente_id) : null;
   let pulados = [];
-  const formatos = modo === 'semana' ? ['10_semanas', '8_semanas'] : ['manha', 'tarde', 'integral'];
+  const formatos = modo === 'semana' ? ['10_semanas', '8_semanas'] : ['manha', 'tarde', 'integral', 'manha_9', 'tarde_9', 'integral_9'];
   const estado = {
     professor: of?.professor_id || '', formato: of?.formato || formatos[0],
     dias: of && lista.length ? [...new Set(lista.map((e) => diaIso(parseData(e.data))))].sort() : [modo === 'semana' ? 1 : 6],
@@ -296,8 +299,10 @@ function abrirModulo(compId) {
       </div>
       <fieldset style="border:0;padding:0;margin:0"><legend class="rotulo" style="padding:0;margin-bottom:8px">Formato</legend>
         <div style="display:flex;gap:8px;flex-wrap:wrap">${formatos.map((f) => {
-          const h = f === 'integral' ? { inicio: HP.manha.inicio, fim: HP.tarde.fim } : HP[f];
-          return `<label class="opt${estado.formato === f ? ' opt-on' : ''}"><input type="radio" name="fmt" value="${f}" ${estado.formato === f ? 'checked' : ''}><span><b>${NOME_FMT[f]}</b><br><span class="muted num">${h.inicio}–${h.fim} · ${duracao(f === 'integral' ? HP.manha.minutos + HP.tarde.minutos : HP[f].minutos)} por ${f === 'integral' ? 'sábado' : 'encontro'}</span></span></label>`;
+          const ts = TURNOS(f).map((t) => HP[t]);
+          if (ts.some((x) => !x)) return '';
+          const faixa = ts.map((x) => `${x.inicio}–${x.fim}`).join(' e ');
+          return `<label class="opt${estado.formato === f ? ' opt-on' : ''}"><input type="radio" name="fmt" value="${f}" ${estado.formato === f ? 'checked' : ''}><span><b>${NOME_FMT[f]}</b><br><span class="muted num">${faixa} · ${duracao(minutosFmt(f))} por ${ts.length > 1 ? 'sábado' : 'encontro'}</span></span></label>`;
         }).join('')}</div></fieldset>
       ${modo === 'semana' ? `<div class="campo"><span class="rotulo">Dias da semana <span class="muted" style="font-weight:400">(marque dois para o módulo andar duas vezes por semana)</span></span>
         <div class="pdias">${[1, 2, 3, 4, 5].map((d) => `<label class="check"><input type="checkbox" data-dia="${d}"${estado.dias.includes(d) ? ' checked' : ''}> ${DIAS[d]}</label>`).join('')}</div></div>` : ''}
@@ -341,7 +346,7 @@ function abrirModulo(compId) {
     });
     v('#m-prof').addEventListener('change', (e) => { estado.professor = e.target.value; render(); });
     v('#m-amb').addEventListener('change', (e) => { estado.ambiente = e.target.value.trim(); });
-    dlg.querySelectorAll('input[name=fmt]').forEach((r) => r.addEventListener('change', () => { estado.formato = r.value; lista = []; if (![8, 9, 10].includes(estado.qtd)) estado.qtd = qtdPadrao(r.value, alvoMin); render(); }));
+    dlg.querySelectorAll('input[name=fmt]').forEach((r) => r.addEventListener('change', () => { estado.formato = r.value; lista = []; estado.qtd = qtdPadrao(r.value, alvoMin); render(); }));
     dlg.querySelectorAll('[data-dia]').forEach((cb) => cb.addEventListener('change', () => {
       estado.dias = [...dlg.querySelectorAll('[data-dia]:checked')].map((x) => +x.dataset.dia); estado.primeira = ''; render();
     }));
@@ -349,7 +354,7 @@ function abrirModulo(compId) {
     v('#m-add').addEventListener('click', () => {
       const iso = v('#m-data-avulsa').value; if (!iso) return;
       if (feriados.some((f) => f.data === iso)) { mostrarErro(v('[data-msg]'), new Error('Essa data é dia não letivo.')); return; }
-      const t = estado.formato === 'integral' ? ['manha', 'tarde'] : [estado.formato];
+      const t = TURNOS(estado.formato);
       for (const f of t) if (!lista.some((e) => e.data === iso && e.inicio === HP[f].inicio)) lista.push({ data: iso, inicio: HP[f].inicio, fim: HP[f].fim, minutos: HP[f].minutos, ambiente: '' });
       lista.sort((a, b) => a.data.localeCompare(b.data) || a.inicio.localeCompare(b.inicio));
       if (lista.length > estado.qtd) estado.qtd = lista.length; // encontro avulso a mais: aumenta o previsto

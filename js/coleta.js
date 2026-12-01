@@ -1,6 +1,6 @@
-import { iniciarPagina, listarPeriodos, preencherPeriodos, periodoRotulo, avisar, abrirDialogo, mostrarErro } from './pagina.js?v=202612011724';
-import { sb, q } from './supabase.js?v=202612011724';
-import { esc, DIAS, parseData, ddmmaaaa } from './util.js?v=202612011724';
+import { iniciarPagina, listarPeriodos, preencherPeriodos, periodoRotulo, avisar, abrirDialogo, mostrarErro } from './pagina.js?v=202612011813';
+import { sb, q } from './supabase.js?v=202612011813';
+import { esc, DIAS, parseData, ddmmaaaa } from './util.js?v=202612011813';
 
 // Coleta dos professores (ADM): abre/fecha a coleta do período, acompanha quem enviou
 // e mostra quem domina cada matéria. O ADM também pode alterar o que o professor marcou.

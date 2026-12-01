@@ -87,6 +87,7 @@ O ADM também é professor (tem NIF e pode ter aulas). O perfil é descoberto no
 - **Graduação, sábado:** 8 aulas: 09:00, 09:50, 10:55, 11:45, 13:00, 13:50, 14:40 e 15:45 (até 17:25). O sábado é usado por EAD e Extensão.
 - **Pós, durante a semana:** turma de 10 semanas das 19:00 às 22:00 (3 h); turma de 8 semanas das 19:00 às 22:45 (3h45).
 - **Pós, sábado:** manhã das 08:00 às 12:00 e tarde das 13:00 às 17:00 (3h45 de aula + 15 min de intervalo cada), ou integral.
+- **Pós, sábado no formato "9 aulas":** manhã das 09:00 às 12:20 e tarde das 13:20 às 16:40 (3h20 cada; 9 encontros = 30h), ou dia inteiro.
 - Os modos Semana e Sábado da pós são independentes.
 - **Módulo da pós (Semana):** pode acontecer em **um ou mais dias** da semana (ex.: terça e quinta; aí termina na metade das semanas). O **Nº de encontros** é escolhido no módulo (8, 9, 10…); o módulo está completo quando atinge esse número, independentemente das horas da matriz (que só aparecem como referência). Dá para incluir **encontro avulso** numa data qualquer; se passar do número previsto, ele aumenta junto. Planejamentos antigos, sem número de encontros, continuam conferidos pelas horas da matriz.
 - **Turma de pós em vários períodos:** a turma de pós continua até terminar todos os módulos. No período seguinte, use **Gestão de turmas → Continuar turmas da pós** (ou o botão que aparece no Planejamento da pós quando o período não tem turma de pós): vêm só as turmas que ainda têm módulo por fazer, com o mesmo código e curso. A turma do novo período é reconhecida como a mesma pelo código + matriz; os módulos já dados em períodos anteriores aparecem como **"Concluído em 2027/1"** e não precisam ser planejados. Um módulo não atravessa semestres: se for planejado de novo, a Auditoria acusa "já foi dado por esta turma em …". Nada do período anterior é alterado.
@@ -271,7 +272,7 @@ Salvar sem mudança não gera registro.
 | Tabela | Colunas |
 |---|---|
 | `horarios_graduacao` | tipo_dia* (`semana`, `sabado`), numero*, inicio*, fim* |
-| `horarios_pos` | formato* (`10_semanas`, `8_semanas`, `manha`, `tarde`), inicio*, fim*, minutos_aula* |
+| `horarios_pos` | formato* (`10_semanas`, `8_semanas`, `manha`, `tarde`, `manha_9`, `tarde_9`), inicio*, fim*, minutos_aula* |
 
 ### Professores
 
@@ -297,7 +298,7 @@ Salvar sem mudança não gera registro.
 
 | Tabela | Colunas | Observações |
 |---|---|---|
-| `ofertas_pos` | id*, turma_id*, componente_id*, professor_id*, modo* (`semana`, `sabado`), formato* (semana: `10_semanas` ou `8_semanas`; sábado: `manha`, `tarde` ou `integral`), encontros_previstos | Única por turma + componente + modo |
+| `ofertas_pos` | id*, turma_id*, componente_id*, professor_id*, modo* (`semana`, `sabado`), formato* (semana: `10_semanas` ou `8_semanas`; sábado: `manha`, `tarde`, `integral`, `manha_9`, `tarde_9` ou `integral_9`), encontros_previstos | Única por turma + componente + modo |
 | `encontros_pos` | id*, oferta_id*, data*, inicio*, fim*, minutos*, ambiente_id | Datas já sem os dias não letivos |
 
 ### Calendário
@@ -527,7 +528,7 @@ Em telas largas e no celular, o menu vira **sanduíche (☰)**.
 ## 11. Operação e manutenção
 
 - **Publicar uma mudança no site:** rodar `./versao.sh` (troca o `?v=` de todos os arquivos), fazer commit e enviar para o ramo `main`. O GitHub Pages publica em 1 a 3 minutos.
-- **Mudanças no banco:** feitas por *migrations* no Supabase. Lista no painel do projeto, de `01_tabelas` a `43_pos_numero_encontros`.
+- **Mudanças no banco:** feitas por *migrations* no Supabase. Lista no painel do projeto, de `01_tabelas` a `44_pos_sabado_9_aulas`.
 - **Período novo:**
   1. criar em Configurações, já com as semanas letivas;
   2. cadastrar os dias não letivos, as reposições e as compensações;

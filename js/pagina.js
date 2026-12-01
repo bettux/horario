@@ -1,8 +1,8 @@
 // Utilidades comuns às telas do administrador
-import { exigirSessao } from './auth.js?v=202612011724';
-import { montarLayout } from './layout.js?v=202612011724';
-import { q, sb } from './supabase.js?v=202612011724';
-import { esc, mostrarAlerta } from './util.js?v=202612011724';
+import { exigirSessao } from './auth.js?v=202612011813';
+import { montarLayout } from './layout.js?v=202612011813';
+import { q, sb } from './supabase.js?v=202612011813';
+import { esc, mostrarAlerta } from './util.js?v=202612011813';
 
 export async function iniciarPagina(ativo, { adm = true } = {}) {
   const perfil = await exigirSessao({ adm });

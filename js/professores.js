@@ -1,8 +1,8 @@
-import { iniciarPagina, avisar, mostrarErro, abrirDialogo } from './pagina.js?v=202612011724';
-import { sb, q, rpc } from './supabase.js?v=202612011724';
-import { contas } from './auth.js?v=202612011724';
-import { esc, mostrarAlerta } from './util.js?v=202612011724';
-import { CORES_PROFESSORES, CORES_PLANILHA, proximaCor } from './cores.js?v=202612011724';
+import { iniciarPagina, avisar, mostrarErro, abrirDialogo } from './pagina.js?v=202612011813';
+import { sb, q, rpc } from './supabase.js?v=202612011813';
+import { contas } from './auth.js?v=202612011813';
+import { esc, mostrarAlerta } from './util.js?v=202612011813';
+import { CORES_PROFESSORES, CORES_PLANILHA, proximaCor } from './cores.js?v=202612011813';
 
 const { perfil, main } = await iniciarPagina('professores');
 

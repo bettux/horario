@@ -1,6 +1,6 @@
-import { iniciarPagina, listarPeriodos, preencherPeriodos, periodoRotulo, avisar, mostrarErro } from './pagina.js?v=202612011724';
-import { sb, q } from './supabase.js?v=202612011724';
-import { esc } from './util.js?v=202612011724';
+import { iniciarPagina, listarPeriodos, preencherPeriodos, periodoRotulo, avisar, mostrarErro } from './pagina.js?v=202612011813';
+import { sb, q } from './supabase.js?v=202612011813';
+import { esc } from './util.js?v=202612011813';
 
 // Exportar horário (PDF): grade da graduação por curso e turma, no mesmo desenho da planilha de horário
 // (dias lado a lado com T1/T2; em cada horário: sigla, professor e sala).

@@ -129,6 +129,7 @@ Atualizada em 26/11/2026.</p>
 <li><strong>Graduação, sábado:</strong> 8 aulas: 09:00, 09:50, 10:55, 11:45, 13:00, 13:50, 14:40 e 15:45 (até 17:25). O sábado é usado por EAD e Extensão.</li>
 <li><strong>Pós, durante a semana:</strong> turma de 10 semanas das 19:00 às 22:00 (3 h); turma de 8 semanas das 19:00 às 22:45 (3h45).</li>
 <li><strong>Pós, sábado:</strong> manhã das 08:00 às 12:00 e tarde das 13:00 às 17:00 (3h45 de aula + 15 min de intervalo cada), ou integral.</li>
+<li><strong>Pós, sábado no formato "9 aulas":</strong> manhã das 09:00 às 12:20 e tarde das 13:20 às 16:40 (3h20 cada; 9 encontros = 30h), ou dia inteiro.</li>
 <li>Os modos Semana e Sábado da pós são independentes.</li>
 <li><strong>Módulo da pós (Semana):</strong> pode acontecer em <strong>um ou mais dias</strong> da semana (ex.: terça e quinta; aí termina na metade das semanas). O <strong>Nº de encontros</strong> é escolhido no módulo (8, 9, 10…); o módulo está completo quando atinge esse número, independentemente das horas da matriz (que só aparecem como referência). Dá para incluir <strong>encontro avulso</strong> numa data qualquer; se passar do número previsto, ele aumenta junto. Planejamentos antigos, sem número de encontros, continuam conferidos pelas horas da matriz.</li>
 <li><strong>Turma de pós em vários períodos:</strong> a turma de pós continua até terminar todos os módulos. No período seguinte, use <strong>Gestão de turmas → Continuar turmas da pós</strong> (ou o botão que aparece no Planejamento da pós quando o período não tem turma de pós): vêm só as turmas que ainda têm módulo por fazer, com o mesmo código e curso. A turma do novo período é reconhecida como a mesma pelo código + matriz; os módulos já dados em períodos anteriores aparecem como <strong>"Concluído em 2027/1"</strong> e não precisam ser planejados. Um módulo não atravessa semestres: se for planejado de novo, a Auditoria acusa "já foi dado por esta turma em …". Nada do período anterior é alterado.</li>
@@ -394,7 +395,7 @@ Total      = Ensino + atividades semanais          → limite: 40
 </tr>
 <tr>
 <td><code>horarios_pos</code></td>
-<td>formato<em> (<code>10_semanas</code>, <code>8_semanas</code>, <code>manha</code>, <code>tarde</code>), inicio</em>, fim<em>, minutos_aula</em></td>
+<td>formato<em> (<code>10_semanas</code>, <code>8_semanas</code>, <code>manha</code>, <code>tarde</code>, <code>manha_9</code>, <code>tarde_9</code>), inicio</em>, fim<em>, minutos_aula</em></td>
 </tr>
 </tbody>
 </table>
@@ -484,7 +485,7 @@ Total      = Ensino + atividades semanais          → limite: 40
 <tbody>
 <tr>
 <td><code>ofertas_pos</code></td>
-<td>id<em>, turma_id</em>, componente_id<em>, professor_id</em>, modo<em> (<code>semana</code>, <code>sabado</code>), formato</em> (semana: <code>10_semanas</code> ou <code>8_semanas</code>; sábado: <code>manha</code>, <code>tarde</code> ou <code>integral</code>), encontros_previstos</td>
+<td>id<em>, turma_id</em>, componente_id<em>, professor_id</em>, modo<em> (<code>semana</code>, <code>sabado</code>), formato</em> (semana: <code>10_semanas</code> ou <code>8_semanas</code>; sábado: <code>manha</code>, <code>tarde</code>, <code>integral</code>, <code>manha_9</code>, <code>tarde_9</code> ou <code>integral_9</code>), encontros_previstos</td>
 <td>Única por turma + componente + modo</td>
 </tr>
 <tr>
@@ -1189,7 +1190,7 @@ Total      = Ensino + atividades semanais          → limite: 40
 <h2 id="11-operacao-e-manutencao">11. Operação e manutenção</h2>
 <ul>
 <li><strong>Publicar uma mudança no site:</strong> rodar <code>./versao.sh</code> (troca o <code>?v=</code> de todos os arquivos), fazer commit e enviar para o ramo <code>main</code>. O GitHub Pages publica em 1 a 3 minutos.</li>
-<li><strong>Mudanças no banco:</strong> feitas por <em>migrations</em> no Supabase. Lista no painel do projeto, de <code>01_tabelas</code> a <code>43_pos_numero_encontros</code>.</li>
+<li><strong>Mudanças no banco:</strong> feitas por <em>migrations</em> no Supabase. Lista no painel do projeto, de <code>01_tabelas</code> a <code>44_pos_sabado_9_aulas</code>.</li>
 <li><strong>Período novo:</strong>
   1. criar em Configurações, já com as semanas letivas;
   2. cadastrar os dias não letivos, as reposições e as compensações;
