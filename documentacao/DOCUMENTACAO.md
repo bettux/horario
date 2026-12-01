@@ -88,6 +88,7 @@ O ADM também é professor (tem NIF e pode ter aulas). O perfil é descoberto no
 - **Pós, durante a semana:** turma de 10 semanas das 19:00 às 22:00 (3 h); turma de 8 semanas das 19:00 às 22:45 (3h45).
 - **Pós, sábado:** manhã das 08:00 às 12:00 e tarde das 13:00 às 17:00 (3h45 de aula + 15 min de intervalo cada), ou integral.
 - Os modos Semana e Sábado da pós são independentes.
+- **Turma de pós em vários períodos:** a turma de pós continua até terminar todos os módulos. No período seguinte, use **Gestão de turmas → Continuar turmas da pós** (ou o botão que aparece no Planejamento da pós quando o período não tem turma de pós): vêm só as turmas que ainda têm módulo por fazer, com o mesmo código e curso. A turma do novo período é reconhecida como a mesma pelo código + matriz; os módulos já dados em períodos anteriores aparecem como **"Concluído em 2027/1"** e não precisam ser planejados. Um módulo não atravessa semestres: se for planejado de novo, a Auditoria acusa "já foi dado por esta turma em …". Nada do período anterior é alterado.
 - **Turmas juntas na pós:** duas ou mais turmas (do mesmo curso) podem ter a mesma aula, com o mesmo professor e na mesma sala. O sistema reconhece sozinho: encontros com **o mesmo professor, data, horário, módulo (mesmo nome) e sala** em turmas diferentes são uma aula conjunta. Não há choque de professor nem de sala; a carga do professor conta **uma vez só**; na planilha da coordenação sai **uma linha só** na aba do professor. No Planejamento da pós aparece "junto com [turma]" no módulo e nos encontros, e a janela do módulo tem **"Mesma aula de outra turma"**, que copia professor, formato, datas e sala de um módulo já planejado. Se o horário ou a sala forem diferentes, continua sendo choque.
 - **Calendário da pós:** cada período pode ter início e fim próprios da pós (Configurações → Períodos → Editar). Em branco, vale o da graduação. As datas da pós valem para o planejamento e a validação dos encontros; a carga semanal cobre as semanas da graduação e da pós (graduação, EAD assíncrona e atividades só contam nas semanas da graduação); a planilha ganha as colunas dos meses da pós, e as linhas da graduação só preenchem os meses dela. Dia não letivo pode estar em qualquer data da graduação ou da pós; reposição no sábado só para dias da graduação.
 
@@ -387,6 +388,8 @@ A publicação `supabase_realtime` inclui `aulas`, `aula_professores`, `aula_sub
 | `salvar_atividade(id, prof, periodo, descricao, quantidade, frequencia, observacao, tipo)` | Cria ou altera uma atividade complementar |
 | `salvar_atribuicoes(turma, itens jsonb)` | Substitui a lista Matéria → Professor da turma |
 | `copiar_periodo(origem, destino, disponibilidades, aulas)` | Cópia de período (ver 3.12) |
+| `continuar_turmas_pos(origem, destino)` | Traz as turmas de pós com módulo por fazer para o novo período |
+| `pos_modulos_anteriores(turma)` | Módulos que a turma de pós já fez em períodos anteriores (mesmo código e matriz) |
 | `exclusao_professor(prof)` | Lista o que impede a exclusão e o que será apagado junto |
 | `excluir_professor(prof)` | Exclui o professor (só sem impedimentos) e devolve o login para a Edge Function apagar |
 | `juntar_ambientes(origem, destino)` | Une dois ambientes (nomes parecidos) |
@@ -523,7 +526,7 @@ Em telas largas e no celular, o menu vira **sanduíche (☰)**.
 ## 11. Operação e manutenção
 
 - **Publicar uma mudança no site:** rodar `./versao.sh` (troca o `?v=` de todos os arquivos), fazer commit e enviar para o ramo `main`. O GitHub Pages publica em 1 a 3 minutos.
-- **Mudanças no banco:** feitas por *migrations* no Supabase. Lista no painel do projeto, de `01_tabelas` a `41_pos_turmas_juntas`.
+- **Mudanças no banco:** feitas por *migrations* no Supabase. Lista no painel do projeto, de `01_tabelas` a `42_continuar_turmas_pos`.
 - **Período novo:**
   1. criar em Configurações, já com as semanas letivas;
   2. cadastrar os dias não letivos, as reposições e as compensações;

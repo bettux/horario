@@ -130,6 +130,7 @@ Atualizada em 26/11/2026.</p>
 <li><strong>Pós, durante a semana:</strong> turma de 10 semanas das 19:00 às 22:00 (3 h); turma de 8 semanas das 19:00 às 22:45 (3h45).</li>
 <li><strong>Pós, sábado:</strong> manhã das 08:00 às 12:00 e tarde das 13:00 às 17:00 (3h45 de aula + 15 min de intervalo cada), ou integral.</li>
 <li>Os modos Semana e Sábado da pós são independentes.</li>
+<li><strong>Turma de pós em vários períodos:</strong> a turma de pós continua até terminar todos os módulos. No período seguinte, use <strong>Gestão de turmas → Continuar turmas da pós</strong> (ou o botão que aparece no Planejamento da pós quando o período não tem turma de pós): vêm só as turmas que ainda têm módulo por fazer, com o mesmo código e curso. A turma do novo período é reconhecida como a mesma pelo código + matriz; os módulos já dados em períodos anteriores aparecem como <strong>"Concluído em 2027/1"</strong> e não precisam ser planejados. Um módulo não atravessa semestres: se for planejado de novo, a Auditoria acusa "já foi dado por esta turma em …". Nada do período anterior é alterado.</li>
 <li><strong>Turmas juntas na pós:</strong> duas ou mais turmas (do mesmo curso) podem ter a mesma aula, com o mesmo professor e na mesma sala. O sistema reconhece sozinho: encontros com <strong>o mesmo professor, data, horário, módulo (mesmo nome) e sala</strong> em turmas diferentes são uma aula conjunta. Não há choque de professor nem de sala; a carga do professor conta <strong>uma vez só</strong>; na planilha da coordenação sai <strong>uma linha só</strong> na aba do professor. No Planejamento da pós aparece "junto com [turma]" no módulo e nos encontros, e a janela do módulo tem <strong>"Mesma aula de outra turma"</strong>, que copia professor, formato, datas e sala de um módulo já planejado. Se o horário ou a sala forem diferentes, continua sendo choque.</li>
 <li><strong>Calendário da pós:</strong> cada período pode ter início e fim próprios da pós (Configurações → Períodos → Editar). Em branco, vale o da graduação. As datas da pós valem para o planejamento e a validação dos encontros; a carga semanal cobre as semanas da graduação e da pós (graduação, EAD assíncrona e atividades só contam nas semanas da graduação); a planilha ganha as colunas dos meses da pós, e as linhas da graduação só preenchem os meses dela. Dia não letivo pode estar em qualquer data da graduação ou da pós; reposição no sábado só para dias da graduação.</li>
 </ul>
@@ -760,6 +761,14 @@ Total      = Ensino + atividades semanais          → limite: 40
 <td>Cópia de período (ver 3.12)</td>
 </tr>
 <tr>
+<td><code>continuar_turmas_pos(origem, destino)</code></td>
+<td>Traz as turmas de pós com módulo por fazer para o novo período</td>
+</tr>
+<tr>
+<td><code>pos_modulos_anteriores(turma)</code></td>
+<td>Módulos que a turma de pós já fez em períodos anteriores (mesmo código e matriz)</td>
+</tr>
+<tr>
 <td><code>exclusao_professor(prof)</code></td>
 <td>Lista o que impede a exclusão e o que será apagado junto</td>
 </tr>
@@ -1179,7 +1188,7 @@ Total      = Ensino + atividades semanais          → limite: 40
 <h2 id="11-operacao-e-manutencao">11. Operação e manutenção</h2>
 <ul>
 <li><strong>Publicar uma mudança no site:</strong> rodar <code>./versao.sh</code> (troca o <code>?v=</code> de todos os arquivos), fazer commit e enviar para o ramo <code>main</code>. O GitHub Pages publica em 1 a 3 minutos.</li>
-<li><strong>Mudanças no banco:</strong> feitas por <em>migrations</em> no Supabase. Lista no painel do projeto, de <code>01_tabelas</code> a <code>41_pos_turmas_juntas</code>.</li>
+<li><strong>Mudanças no banco:</strong> feitas por <em>migrations</em> no Supabase. Lista no painel do projeto, de <code>01_tabelas</code> a <code>42_continuar_turmas_pos</code>.</li>
 <li><strong>Período novo:</strong>
   1. criar em Configurações, já com as semanas letivas;
   2. cadastrar os dias não letivos, as reposições e as compensações;

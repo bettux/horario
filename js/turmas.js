@@ -1,6 +1,6 @@
-import { iniciarPagina, listarPeriodos, preencherPeriodos, avisar, abrirDialogo, confirmar, mostrarErro } from './pagina.js?v=202611290011';
-import { sb, q, rpc } from './supabase.js?v=202611290011';
-import { esc } from './util.js?v=202611290011';
+import { iniciarPagina, listarPeriodos, preencherPeriodos, avisar, abrirDialogo, confirmar, mostrarErro } from './pagina.js?v=202612011648';
+import { sb, q, rpc } from './supabase.js?v=202612011648';
+import { esc } from './util.js?v=202612011648';
 
 const { main } = await iniciarPagina('turmas');
 
@@ -11,6 +11,7 @@ main.innerHTML = `
     <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap">
       <div class="campo" style="width:150px"><label for="per">Período letivo</label><select id="per"></select></div>
       <button class="btn" id="copiar">Copiar de outro período</button>
+      <button class="btn" id="continuar-pos">Continuar turmas da pós</button>
       <button class="btn btn-p" id="nova">Nova turma</button>
     </div>
   </header>
@@ -35,11 +36,13 @@ if (!periodoId) {
   main.querySelector('#lista').innerHTML = '<p class="muted" style="padding:16px">Crie um período em Configurações acadêmicas antes de cadastrar turmas.</p>';
   main.querySelector('#nova').disabled = true;
   main.querySelector('#copiar').disabled = true;
+  main.querySelector('#continuar-pos').disabled = true;
 } else {
   listar();
 }
 main.querySelector('#nova').addEventListener('click', () => dialogoTurma());
 main.querySelector('#copiar').addEventListener('click', dialogoCopiar);
+main.querySelector('#continuar-pos').addEventListener('click', () => dialogoContinuarPos(periodos, periodoId, () => listar()));
 
 async function listar() {
   const turmas = await q(sb.from('turmas').select('*, subturmas(id, nome), aulas(id), ofertas_pos(id)').eq('periodo_id', periodoId));
@@ -205,6 +208,32 @@ async function dialogoProfessores(t) {
     sels.slice(1).forEach((x) => { x.value = sels[0].value; x.classList.remove('sugerido'); });
   }));
   dlg.querySelectorAll('select[data-sub]').forEach((x) => x.addEventListener('change', () => x.classList.remove('sugerido')));
+}
+
+// ---------- Continuar turmas da pós (a turma segue até terminar todos os módulos) ----------
+function dialogoContinuarPos(periodos, periodoId, depois) {
+  const atual = periodos.find((p) => p.id === periodoId);
+  const antes = periodos.filter((p) => p.inicio < atual.inicio).sort((a, b) => b.inicio.localeCompare(a.inicio));
+  if (!antes.length) { avisar('Não há período anterior a este para trazer turmas da pós.', 'aviso'); return; }
+  const rot = (p) => `${p.ano}/${p.semestre}`;
+  abrirDialogo({
+    titulo: `Continuar turmas da pós em ${rot(atual)}`, confirmar: 'Trazer turmas',
+    corpo: `
+      <div class="campo"><label for="cp-pos-origem">Trazer as turmas de pós em andamento do período</label>
+        <select id="cp-pos-origem">${antes.map((p, i) => `<option value="${p.id}"${i === 0 ? ' selected' : ''}>${rot(p)}</option>`).join('')}</select></div>
+      <p class="muted" style="margin:6px 0 0;font-size:12.5px;line-height:1.55">Vêm só as turmas que ainda têm módulo por fazer, com o mesmo código e curso.
+      No Planejamento da pós, os módulos já dados nos períodos anteriores aparecem como concluídos.
+      Nada do período anterior é alterado. Turmas que já estão em ${rot(atual)} não são duplicadas.</p>`,
+    aoConfirmar: async (d) => {
+      const r = await rpc('continuar_turmas_pos', { p_origem: d.querySelector('#cp-pos-origem').value, p_destino: periodoId });
+      const partes = [];
+      if (r.criadas.length) partes.push(`trazidas: ${r.criadas.join(', ')}`);
+      if (r.ja_existiam.length) partes.push(`já estavam aqui: ${r.ja_existiam.join(', ')}`);
+      if (r.concluidas.length) partes.push(`concluídas (não vieram): ${r.concluidas.join(', ')}`);
+      avisar(partes.length ? `Turmas da pós — ${partes.join(' · ')}.` : 'Nenhuma turma de pós no período escolhido.', r.criadas.length ? 'ok' : 'aviso');
+      depois?.();
+    },
+  });
 }
 
 // ---------- Copiar de outro período ----------

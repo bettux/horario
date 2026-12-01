@@ -1,7 +1,7 @@
-import { iniciarPagina, listarPeriodos, preencherPeriodos, mostrarErro } from './pagina.js?v=202611290011';
-import { rpc } from './supabase.js?v=202611290011';
-import { esc } from './util.js?v=202611290011';
-import { carregarAnalise } from './analise.js?v=202611290011';
+import { iniciarPagina, listarPeriodos, preencherPeriodos, mostrarErro } from './pagina.js?v=202612011648';
+import { rpc } from './supabase.js?v=202612011648';
+import { esc } from './util.js?v=202612011648';
+import { carregarAnalise } from './analise.js?v=202612011648';
 
 const { main } = await iniciarPagina('auditoria');
 

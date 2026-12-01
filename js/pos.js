@@ -1,7 +1,7 @@
-import { iniciarPagina, listarPeriodos, preencherPeriodos, avisar, mostrarErro, confirmar } from './pagina.js?v=202611290011';
-import { tons } from './cores.js?v=202611290011';
-import { sb, q, rpc } from './supabase.js?v=202611290011';
-import { esc, DIAS, parseData, isoData, somaDias, segundaDaSemana, ddmm, ddmmaaaa, diaIso, duracao } from './util.js?v=202611290011';
+import { iniciarPagina, listarPeriodos, preencherPeriodos, avisar, mostrarErro, confirmar } from './pagina.js?v=202612011648';
+import { tons } from './cores.js?v=202612011648';
+import { sb, q, rpc } from './supabase.js?v=202612011648';
+import { esc, DIAS, parseData, isoData, somaDias, segundaDaSemana, ddmm, ddmmaaaa, diaIso, duracao } from './util.js?v=202612011648';
 
 const { main } = await iniciarPagina('pos');
 
@@ -41,6 +41,7 @@ const profCor = (id) => profs.find((p) => p.id === id)?.cor || '#8A8A93';
 let periodoId = preencherPeriodos($m('#per'), periodos);
 // calendário da pós (em branco no período = o mesmo da graduação)
 const posIni = () => periodo.pos_inicio || periodo.inicio, posFim = () => periodo.pos_fim || periodo.fim;
+let anteriores = new Map();
 let periodo = null, turma = null, modo = sessionStorage.getItem('pos-modo') || 'semana';
 let modulos = [], ofertas = [], encontros = [], feriados = [], ambientes = [];
 let gradDias = [], disp = [], encontrosPeriodo = [];
@@ -58,7 +59,24 @@ async function carregarTurmas() {
   const ts = (await q(sb.from('turmas').select('*').eq('periodo_id', periodoId).eq('semestre', 0)))
     .map((t) => { const m = matrizes.find((x) => x.id === t.matriz_id); const c = cursos.find((x) => x.id === m.curso_id); return { ...t, rotulo: `${c.nome} · ${t.identificacao}`, curso: c }; })
     .filter((t) => t.curso.nivel === 'pos').sort((a, b) => a.rotulo.localeCompare(b.rotulo));
-  if (!ts.length) { sel.innerHTML = '<option>Nenhuma turma de pós</option>'; sel.disabled = true; $m('#area').innerHTML = '<p class="muted">Crie a turma de pós em Gestão de turmas.</p>'; return; }
+  if (!ts.length) {
+    sel.innerHTML = '<option>Nenhuma turma de pós</option>'; sel.disabled = true;
+    const ant = periodos.filter((p) => p.inicio < periodo.inicio).sort((a, b) => b.inicio.localeCompare(a.inicio))[0];
+    $m('#area').innerHTML = `<div class="card" style="padding:20px;display:flex;flex-direction:column;gap:10px;align-items:flex-start">
+      <p style="margin:0">Este período ainda não tem turma de pós.</p>
+      ${ant ? `<button class="btn btn-p" type="button" id="continuar-pos">Trazer as turmas em andamento de ${ant.ano}/${ant.semestre}</button>
+      <span class="muted" style="font-size:12.5px">Vêm só as turmas que ainda têm módulo por fazer; os módulos já dados aparecem como concluídos.</span>` : ''}
+      <span class="muted" style="font-size:12.5px">Turma nova: crie em Gestão de turmas.</span></div>`;
+    $m('#continuar-pos')?.addEventListener('click', async (ev) => {
+      ev.target.disabled = true;
+      try {
+        const r = await rpc('continuar_turmas_pos', { p_origem: ant.id, p_destino: periodoId });
+        avisar(r.criadas.length ? `Turmas trazidas: ${r.criadas.join(', ')}.` : 'Nenhuma turma em andamento no período anterior.', r.criadas.length ? 'ok' : 'aviso');
+        carregarTurmas();
+      } catch (e) { ev.target.disabled = false; avisar(e.message, 'erro'); }
+    });
+    return;
+  }
   sel.disabled = false;
   sel.innerHTML = ts.map((t) => `<option value="${t.id}">${esc(t.rotulo)}</option>`).join('');
   const salva = sessionStorage.getItem('pos-turma');
@@ -73,7 +91,7 @@ async function carregarTurma(id) {
   $m('#area').innerHTML = '<p class="carregando">Carregando…</p>';
   const aulasPer = await q(sb.from('v_aulas_horario').select('id, dia_semana').eq('periodo_id', periodoId));
   const ids = aulasPer.map((a) => a.id);
-  const [mods, ofs, fer, amb, ap, dsp, encPer] = await Promise.all([
+  const [mods, ofs, fer, amb, ap, dsp, encPer, ant] = await Promise.all([
     q(sb.from('componentes').select('*').eq('matriz_id', turma.matriz_id).eq('ativo', true).in('modalidade', ['pos', 'tcc']).order('ordem')),
     q(sb.from('ofertas_pos').select('*').eq('turma_id', turma.id)),
     q(sb.from('dias_nao_letivos').select('data, motivo').eq('periodo_id', periodoId)),
@@ -81,7 +99,9 @@ async function carregarTurma(id) {
     ids.length ? q(sb.from('aula_professores').select('aula_id, professor_id').in('aula_id', ids)) : [],
     q(sb.from('disponibilidades').select('*').eq('periodo_id', periodoId)),
     q(sb.from('v_encontros').select('*').eq('periodo_id', periodoId)),
+    rpc('pos_modulos_anteriores', { p_turma: turma.id }).catch(() => []),
   ]);
+  anteriores = new Map((ant || []).map((a) => [a.componente_id, a]));
   modulos = mods; ofertas = ofs; feriados = fer; ambientes = amb; disp = dsp; encontrosPeriodo = encPer;
   encontros = encPer.filter((e) => e.turma_id === turma.id);
   gradDias = ap.map((x) => `${x.professor_id}|${aulasPer.find((a) => a.id === x.aula_id).dia_semana}`);
@@ -152,6 +172,8 @@ function desenhar() {
         <h2 style="font-size:15px">Módulos</h2>
         <span class="muted" style="font-size:12px">Clique para planejar ou editar no modo ${modo === 'semana' ? 'Semana' : 'Sábado'}.</span>
         ${modulos.map((c) => {
+          const feito = anteriores.get(c.id);
+          if (feito && !ofertas.some((o) => o.componente_id === c.id)) return `<div class="pmod pmod-feito"><b>${esc(c.nome)}</b><span class="pchip ok">Concluído em ${esc(feito.periodo)} · ${duracao(feito.minutos)}</span></div>`;
           if (c.modalidade === 'tcc') return `<div class="pmod" style="background:#FAFAFB"><b>${esc(c.nome)}</b><span class="muted" style="font-size:12px">Orientação lançada em Atividades complementares.</span></div>`;
           const sem = minutosDe(c.id, 'semana'), sab = minutosDe(c.id, 'sabado'), alvo = (c.carga ?? 30) * 60;
           const of = ofertas.find((o) => o.componente_id === c.id && o.modo === modo);

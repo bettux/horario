@@ -499,3 +499,4 @@ body.mh-escolhendo { padding-bottom: 90px; }
 /* pós: turmas juntas */
 .pjunto { display: inline-block; margin-top: 2px; padding: 0 6px; border-radius: 6px; background: #1F2329; color: #fff; font-size: 10.5px; font-weight: 600; }
 .pcopiar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 12px; padding: 10px 12px; border: 1px dashed var(--borda); border-radius: 10px; background: #FAFAFB; }
+.pmod-feito { background: #F1F8F3; border-style: dashed; opacity: .85; cursor: default; }
