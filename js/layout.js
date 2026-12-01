@@ -1,6 +1,6 @@
-import { TITULO_SISTEMA } from './config.js?v=202612011648';
-import { sair } from './auth.js?v=202612011648';
-import { esc } from './util.js?v=202612011648';
+import { TITULO_SISTEMA } from './config.js?v=202612011724';
+import { sair } from './auth.js?v=202612011724';
+import { esc } from './util.js?v=202612011724';
 
 // Menu do administrador. "pronto: false" = tela ainda não entregue.
 const MENU_ADM = [

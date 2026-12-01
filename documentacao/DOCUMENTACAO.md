@@ -88,6 +88,7 @@ O ADM também é professor (tem NIF e pode ter aulas). O perfil é descoberto no
 - **Pós, durante a semana:** turma de 10 semanas das 19:00 às 22:00 (3 h); turma de 8 semanas das 19:00 às 22:45 (3h45).
 - **Pós, sábado:** manhã das 08:00 às 12:00 e tarde das 13:00 às 17:00 (3h45 de aula + 15 min de intervalo cada), ou integral.
 - Os modos Semana e Sábado da pós são independentes.
+- **Módulo da pós (Semana):** pode acontecer em **um ou mais dias** da semana (ex.: terça e quinta; aí termina na metade das semanas). O **Nº de encontros** é escolhido no módulo (8, 9, 10…); o módulo está completo quando atinge esse número, independentemente das horas da matriz (que só aparecem como referência). Dá para incluir **encontro avulso** numa data qualquer; se passar do número previsto, ele aumenta junto. Planejamentos antigos, sem número de encontros, continuam conferidos pelas horas da matriz.
 - **Turma de pós em vários períodos:** a turma de pós continua até terminar todos os módulos. No período seguinte, use **Gestão de turmas → Continuar turmas da pós** (ou o botão que aparece no Planejamento da pós quando o período não tem turma de pós): vêm só as turmas que ainda têm módulo por fazer, com o mesmo código e curso. A turma do novo período é reconhecida como a mesma pelo código + matriz; os módulos já dados em períodos anteriores aparecem como **"Concluído em 2027/1"** e não precisam ser planejados. Um módulo não atravessa semestres: se for planejado de novo, a Auditoria acusa "já foi dado por esta turma em …". Nada do período anterior é alterado.
 - **Turmas juntas na pós:** duas ou mais turmas (do mesmo curso) podem ter a mesma aula, com o mesmo professor e na mesma sala. O sistema reconhece sozinho: encontros com **o mesmo professor, data, horário, módulo (mesmo nome) e sala** em turmas diferentes são uma aula conjunta. Não há choque de professor nem de sala; a carga do professor conta **uma vez só**; na planilha da coordenação sai **uma linha só** na aba do professor. No Planejamento da pós aparece "junto com [turma]" no módulo e nos encontros, e a janela do módulo tem **"Mesma aula de outra turma"**, que copia professor, formato, datas e sala de um módulo já planejado. Se o horário ou a sala forem diferentes, continua sendo choque.
 - **Calendário da pós:** cada período pode ter início e fim próprios da pós (Configurações → Períodos → Editar). Em branco, vale o da graduação. As datas da pós valem para o planejamento e a validação dos encontros; a carga semanal cobre as semanas da graduação e da pós (graduação, EAD assíncrona e atividades só contam nas semanas da graduação); a planilha ganha as colunas dos meses da pós, e as linhas da graduação só preenchem os meses dela. Dia não letivo pode estar em qualquer data da graduação ou da pós; reposição no sábado só para dias da graduação.
@@ -296,7 +297,7 @@ Salvar sem mudança não gera registro.
 
 | Tabela | Colunas | Observações |
 |---|---|---|
-| `ofertas_pos` | id*, turma_id*, componente_id*, professor_id*, modo* (`semana`, `sabado`), formato* (semana: `10_semanas` ou `8_semanas`; sábado: `manha`, `tarde` ou `integral`) | Única por turma + componente + modo |
+| `ofertas_pos` | id*, turma_id*, componente_id*, professor_id*, modo* (`semana`, `sabado`), formato* (semana: `10_semanas` ou `8_semanas`; sábado: `manha`, `tarde` ou `integral`), encontros_previstos | Única por turma + componente + modo |
 | `encontros_pos` | id*, oferta_id*, data*, inicio*, fim*, minutos*, ambiente_id | Datas já sem os dias não letivos |
 
 ### Calendário
@@ -383,7 +384,7 @@ A publicação `supabase_realtime` inclui `aulas`, `aula_professores`, `aula_sub
 | `remover_aula(aula)` | Remove uma aula e registra no histórico |
 | `limpar_turma(turma)` | Remove todas as aulas da turma, mantém a lista Matéria → Professor e registra no histórico |
 | `salvar_grade_turma(turma, aulas jsonb)` | Substitui a grade inteira da turma (era usada pela tela antiga, removida em 22/11/2026; mantida no banco) |
-| `salvar_oferta_pos(turma, componente, modo, professor, formato, encontros jsonb)` | Grava um módulo da pós e os encontros dele; sem encontros, remove |
+| `salvar_oferta_pos(turma, componente, modo, professor, formato, encontros jsonb, previstos)` | Grava um módulo da pós e os encontros dele; sem encontros, remove |
 | `salvar_disponibilidade(prof, periodo, dias jsonb)` | Substitui a disponibilidade do professor no período |
 | `salvar_atividade(id, prof, periodo, descricao, quantidade, frequencia, observacao, tipo)` | Cria ou altera uma atividade complementar |
 | `salvar_atribuicoes(turma, itens jsonb)` | Substitui a lista Matéria → Professor da turma |
@@ -526,7 +527,7 @@ Em telas largas e no celular, o menu vira **sanduíche (☰)**.
 ## 11. Operação e manutenção
 
 - **Publicar uma mudança no site:** rodar `./versao.sh` (troca o `?v=` de todos os arquivos), fazer commit e enviar para o ramo `main`. O GitHub Pages publica em 1 a 3 minutos.
-- **Mudanças no banco:** feitas por *migrations* no Supabase. Lista no painel do projeto, de `01_tabelas` a `42_continuar_turmas_pos`.
+- **Mudanças no banco:** feitas por *migrations* no Supabase. Lista no painel do projeto, de `01_tabelas` a `43_pos_numero_encontros`.
 - **Período novo:**
   1. criar em Configurações, já com as semanas letivas;
   2. cadastrar os dias não letivos, as reposições e as compensações;

@@ -1,6 +1,6 @@
-import { iniciarPagina, avisar, mostrarErro } from './pagina.js?v=202612011648';
-import { sb, q } from './supabase.js?v=202612011648';
-import { esc } from './util.js?v=202612011648';
+import { iniciarPagina, avisar, mostrarErro } from './pagina.js?v=202612011724';
+import { sb, q } from './supabase.js?v=202612011724';
+import { esc } from './util.js?v=202612011724';
 
 // Backup (somente ADM): baixa um arquivo com todas as tabelas do sistema
 const { perfil, main } = await iniciarPagina('backup');

@@ -1,5 +1,5 @@
 // Leitura do período inteiro para Dashboard e Auditoria (somente leitura)
-import { sb, q } from './supabase.js?v=202612011648';
+import { sb, q } from './supabase.js?v=202612011724';
 
 export async function carregarAnalise(periodo) {
   const [cursos, matrizes, turmas, comps, aulas, ambientes] = await Promise.all([
@@ -59,6 +59,11 @@ export async function carregarAnalise(periodo) {
     const modulos = ofs.map((o) => {
       const k = comps.find((x) => x.id === o.componente_id);
       const min = encontros.filter((e) => e.oferta_id === o.id).reduce((n, e) => n + e.minutos, 0);
+      const n = encontros.filter((e) => e.oferta_id === o.id).length;
+      if (o.encontros_previstos) {
+        if (n < o.encontros_previstos) avisos.push(`${k?.nome} (${o.modo === 'semana' ? 'Semana' : 'Sábado'}) tem ${n} de ${o.encontros_previstos} encontros planejados.`);
+        return { o, k, min: n >= o.encontros_previstos ? 1 : 0, alvo: 1 };
+      }
       const alvo = (k?.carga ?? 30) * 60;
       if (min < alvo) avisos.push(`${k?.nome} (${o.modo === 'semana' ? 'Semana' : 'Sábado'}) tem ${Math.floor(min / 60)}h${min % 60 ? String(min % 60).padStart(2, '0') : ''} de ${k?.carga ?? 30}h planejadas.`);
       return { o, k, min, alvo };

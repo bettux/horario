@@ -1,6 +1,6 @@
-import { iniciarPagina, listarPeriodos, preencherPeriodos, avisar, mostrarErro } from './pagina.js?v=202612011648';
-import { sb, q, rpc } from './supabase.js?v=202612011648';
-import { esc, DIAS } from './util.js?v=202612011648';
+import { iniciarPagina, listarPeriodos, preencherPeriodos, avisar, mostrarErro } from './pagina.js?v=202612011724';
+import { sb, q, rpc } from './supabase.js?v=202612011724';
+import { esc, DIAS } from './util.js?v=202612011724';
 
 const { main } = await iniciarPagina('disponibilidade');
 
