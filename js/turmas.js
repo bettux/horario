@@ -1,6 +1,6 @@
-import { iniciarPagina, listarPeriodos, preencherPeriodos, avisar, abrirDialogo, confirmar, mostrarErro } from './pagina.js?v=202612011839';
-import { sb, q, rpc } from './supabase.js?v=202612011839';
-import { esc } from './util.js?v=202612011839';
+import { iniciarPagina, listarPeriodos, preencherPeriodos, avisar, abrirDialogo, confirmar, mostrarErro } from './pagina.js?v=202612011850';
+import { sb, q, rpc } from './supabase.js?v=202612011850';
+import { esc } from './util.js?v=202612011850';
 
 const { main } = await iniciarPagina('turmas');
 

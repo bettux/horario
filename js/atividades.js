@@ -1,6 +1,6 @@
-import { iniciarPagina, listarPeriodos, preencherPeriodos, avisar, mostrarErro, confirmar } from './pagina.js?v=202612011839';
-import { sb, q, rpc } from './supabase.js?v=202612011839';
-import { esc, parseData, ddmm } from './util.js?v=202612011839';
+import { iniciarPagina, listarPeriodos, preencherPeriodos, avisar, mostrarErro, confirmar } from './pagina.js?v=202612011850';
+import { sb, q, rpc } from './supabase.js?v=202612011850';
+import { esc, parseData, ddmm } from './util.js?v=202612011850';
 
 const { main } = await iniciarPagina('atividades');
 

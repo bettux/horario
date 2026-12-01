@@ -1,7 +1,7 @@
-import { iniciarPagina, listarPeriodos, preencherPeriodos, avisar, mostrarErro, confirmar } from './pagina.js?v=202612011839';
-import { tons } from './cores.js?v=202612011839';
-import { sb, q, rpc } from './supabase.js?v=202612011839';
-import { esc, DIAS, parseData, isoData, somaDias, segundaDaSemana, ddmm, ddmmaaaa, diaIso, duracao } from './util.js?v=202612011839';
+import { iniciarPagina, listarPeriodos, preencherPeriodos, avisar, mostrarErro, confirmar } from './pagina.js?v=202612011850';
+import { tons } from './cores.js?v=202612011850';
+import { sb, q, rpc } from './supabase.js?v=202612011850';
+import { esc, DIAS, parseData, isoData, somaDias, segundaDaSemana, ddmm, ddmmaaaa, diaIso, duracao } from './util.js?v=202612011850';
 
 const { main } = await iniciarPagina('pos');
 
@@ -26,7 +26,10 @@ main.innerHTML = `
 const $m = (s) => main.querySelector(s);
 const msg = $m('#msg');
 const NOME_FMT = { '10_semanas': '10 semanas · 3h', '8_semanas': '8 semanas · 3h45', manha: 'Manhã', tarde: 'Tarde', integral: 'Dia inteiro',
-  manha_9: 'Manhã · 9 aulas', tarde_9: 'Tarde · 9 aulas', integral_9: '9 aulas' };
+  manha_9: 'Manhã · 9 aulas', tarde_9: 'Tarde · 9 aulas', integral_9: 'Dia inteiro · 9 aulas' };
+// sábado: turno (manhã, tarde, dia inteiro) + nº de aulas (8 ou 9) definem o formato e o horário
+const fmtSabado = (turno, n) => (n === 9 ? `${turno}_9` : turno);
+const turnoDe = (f) => String(f || 'manha').replace('_9', '');
 // turnos de cada formato (o dia inteiro usa manhã + tarde do mesmo tipo)
 const TURNOS = (f) => (f === 'integral' ? ['manha', 'tarde'] : f === 'integral_9' ? ['manha_9', 'tarde_9'] : [f]);
 const minutosFmt = (f) => TURNOS(f).reduce((n, t) => n + (HP[t]?.minutos || 0), 0);
@@ -225,7 +228,8 @@ function gerarDatas({ primeira, formato, qtd, dias }) {
 }
 // nº de encontros sugerido pelo formato (para fechar a carga do módulo)
 function qtdPadrao(formato, alvoMin) {
-  if (formato === 'integral_9') return 9; // "9 aulas": 9 encontros de 3h20
+  if (String(formato).endsWith('_9')) return 9; // sábado 9 aulas: 9 encontros de 3h20
+  if (['manha', 'tarde', 'integral'].includes(formato)) return 8; // sábado 8 aulas: 8 encontros de 3h45
   return Math.ceil(alvoMin / minutosFmt(formato)) * TURNOS(formato).length;
 }
 
@@ -237,7 +241,7 @@ function abrirModulo(compId) {
   let lista = of ? encontros.filter((e) => e.oferta_id === of.id).map((e) => ({ data: e.data, inicio: e.inicio.slice(0, 5), fim: e.fim.slice(0, 5), minutos: e.minutos, ambiente: '' })).sort((a, b) => a.data.localeCompare(b.data) || a.inicio.localeCompare(b.inicio)) : [];
   const ambSalvo = of ? (encontros.find((e) => e.oferta_id === of.id && e.ambiente_id)?.ambiente_id) : null;
   let pulados = [];
-  const formatos = modo === 'semana' ? ['10_semanas', '8_semanas'] : ['manha', 'tarde', 'integral', 'integral_9'];
+  const formatos = modo === 'semana' ? ['10_semanas', '8_semanas'] : ['manha', 'tarde', 'integral'];
   const estado = {
     professor: of?.professor_id || '', formato: of?.formato || formatos[0],
     dias: of && lista.length ? [...new Set(lista.map((e) => diaIso(parseData(e.data))))].sort() : [modo === 'semana' ? 1 : 6],
@@ -299,16 +303,17 @@ function abrirModulo(compId) {
         <div class="campo"><label for="m-amb">Ambiente</label><input id="m-amb" list="m-lamb" value="${esc(estado.ambiente)}" placeholder="Ex.: Sala 21" autocomplete="off"><datalist id="m-lamb">${ambientes.map((a) => `<option value="${esc(a.nome)}">`).join('')}</datalist></div>
       </div>
       <fieldset style="border:0;padding:0;margin:0"><legend class="rotulo" style="padding:0;margin-bottom:8px">Formato</legend>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">${formatos.map((f) => {
+        <div style="display:flex;gap:8px;flex-wrap:wrap">${formatos.map((f0) => {
+          const f = modo === 'sabado' ? fmtSabado(f0, estado.qtd) : f0;
           const ts = TURNOS(f).map((t) => HP[t]);
           if (ts.some((x) => !x)) return '';
           const faixa = ts.map((x) => `${x.inicio}–${x.fim}`).join(' e ');
-          return `<label class="opt${estado.formato === f ? ' opt-on' : ''}"><input type="radio" name="fmt" value="${f}" ${estado.formato === f ? 'checked' : ''}><span><b>${NOME_FMT[f]}</b><br><span class="muted num">${faixa} · ${duracao(minutosFmt(f))} por ${ts.length > 1 ? 'sábado' : 'encontro'}</span></span></label>`;
+          return `<label class="opt${estado.formato === f ? ' opt-on' : ''}"><input type="radio" name="fmt" value="${f}" ${estado.formato === f ? 'checked' : ''}><span><b>${NOME_FMT[f0]}</b><br><span class="muted num">${faixa} · ${duracao(minutosFmt(f))} por ${ts.length > 1 ? 'sábado' : 'encontro'}</span></span></label>`;
         }).join('')}</div></fieldset>
       ${modo === 'semana' ? `<div class="campo"><span class="rotulo">Dias da semana <span class="muted" style="font-weight:400">(marque dois para o módulo andar duas vezes por semana)</span></span>
         <div class="pdias">${[1, 2, 3, 4, 5].map((d) => `<label class="check"><input type="checkbox" data-dia="${d}"${estado.dias.includes(d) ? ' checked' : ''}> ${DIAS[d]}</label>`).join('')}</div></div>` : ''}
       <div class="linha-form" style="grid-template-columns:auto 1fr auto;align-items:end">
-        <div class="campo"><label for="m-qtd">Nº de encontros</label><select id="m-qtd">${[...new Set([8, 9, 10, estado.qtd])].sort((a, b) => a - b).map((n) => `<option value="${n}"${n === estado.qtd ? ' selected' : ''}>${n}</option>`).join('')}</select></div>
+        <div class="campo"><label for="m-qtd">${modo === 'sabado' ? 'Nº de aulas' : 'Nº de encontros'}</label><select id="m-qtd">${[...new Set([...(modo === 'sabado' ? [8, 9] : [8, 9, 10]), estado.qtd])].sort((a, b) => a - b).map((n) => `<option value="${n}"${n === estado.qtd ? ' selected' : ''}>${n}</option>`).join('')}</select></div>
         <div class="campo"><label for="m-pri">1º encontro</label><input id="m-pri" type="date" value="${estado.primeira}" min="${posIni()}" max="${posFim()}"></div>
         <button class="btn" type="button" id="m-gerar">${lista.length ? 'Gerar de novo' : 'Gerar datas'}</button>
       </div>
@@ -351,7 +356,11 @@ function abrirModulo(compId) {
     dlg.querySelectorAll('[data-dia]').forEach((cb) => cb.addEventListener('change', () => {
       estado.dias = [...dlg.querySelectorAll('[data-dia]:checked')].map((x) => +x.dataset.dia); estado.primeira = ''; render();
     }));
-    v('#m-qtd').addEventListener('change', (e) => { estado.qtd = +e.target.value; render(); });
+    v('#m-qtd').addEventListener('change', (e) => {
+      estado.qtd = +e.target.value;
+      if (modo === 'sabado') { const novo = fmtSabado(turnoDe(estado.formato), estado.qtd); if (novo !== estado.formato) { estado.formato = novo; lista = []; } }
+      render();
+    });
     v('#m-add').addEventListener('click', () => {
       const iso = v('#m-data-avulsa').value; if (!iso) return;
       if (feriados.some((f) => f.data === iso)) { mostrarErro(v('[data-msg]'), new Error('Essa data é dia não letivo.')); return; }

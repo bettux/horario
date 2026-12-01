@@ -1,6 +1,6 @@
-import { iniciarPagina, listarPeriodos, periodoRotulo, mostrarErro } from './pagina.js?v=202612011839';
-import { sb, q } from './supabase.js?v=202612011839';
-import { esc, DIAS, parseData, ddmmaaaa } from './util.js?v=202612011839';
+import { iniciarPagina, listarPeriodos, periodoRotulo, mostrarErro } from './pagina.js?v=202612011850';
+import { sb, q } from './supabase.js?v=202612011850';
+import { esc, DIAS, parseData, ddmmaaaa } from './util.js?v=202612011850';
 
 // Histórico de alterações (somente ADM): quem mudou o quê e quando
 const { main } = await iniciarPagina('historico');

@@ -1,8 +1,8 @@
-import { exigirSessao } from './auth.js?v=202612011839';
-import { montarLayout } from './layout.js?v=202612011839';
-import { rpc } from './supabase.js?v=202612011839';
-import { esc, DIAS, parseData, ddmmaaaa, mostrarAlerta } from './util.js?v=202612011839';
-import { avisar, mostrarErro } from './pagina.js?v=202612011839';
+import { exigirSessao } from './auth.js?v=202612011850';
+import { montarLayout } from './layout.js?v=202612011850';
+import { rpc } from './supabase.js?v=202612011850';
+import { esc, DIAS, parseData, ddmmaaaa, mostrarAlerta } from './util.js?v=202612011850';
+import { avisar, mostrarErro } from './pagina.js?v=202612011850';
 
 // Meu planejamento (professor): disponibilidade do período e matérias que domina
 const perfil = await exigirSessao();

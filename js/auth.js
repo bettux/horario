@@ -1,5 +1,5 @@
-import { sb, rpc } from './supabase.js?v=202612011839';
-import { DOMINIO_LOGIN } from './config.js?v=202612011839';
+import { sb, rpc } from './supabase.js?v=202612011850';
+import { DOMINIO_LOGIN } from './config.js?v=202612011850';
 
 export const emailDoNif = (nif) => `${String(nif).trim()}@${DOMINIO_LOGIN}`;
 
